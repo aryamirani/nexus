@@ -1,0 +1,34 @@
+# Binaries
+bin/
+/nexus
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+
+# Scripts
+generate_history.py
+generate_nexus.py
+
+# Test binary
+*.test
+
+# Output
+*.out
+
+# Data
+data/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Generated
+proto/nexuspb/*.go
