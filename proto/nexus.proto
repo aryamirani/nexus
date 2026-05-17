@@ -1,0 +1,83 @@
+syntax = "proto3";
+
+package nexus.v1;
+
+option go_package = "github.com/aryamirani/nexus/proto/nexuspb";
+
+// VectorService exposes the primary API for inserting and searching vectors.
+service VectorService {
+  // Insert adds a vector with an associated ID and optional metadata.
+  rpc Insert(InsertRequest) returns (InsertResponse);
+
+  // Search performs a K-Nearest Neighbors query against the index.
+  rpc Search(SearchRequest) returns (SearchResponse);
+
+  // Delete removes a vector by its ID.
+  rpc Delete(DeleteRequest) returns (DeleteResponse);
+
+  // Join requests the leader to add a new voter to the Raft cluster.
+  rpc Join(JoinRequest) returns (JoinResponse);
+
+  // Status returns the health and cluster state of the node.
+  rpc Status(StatusRequest) returns (StatusResponse);
+}
+
+message InsertRequest {
+  string id = 1;
+  repeated float vector = 2;
+  map<string, string> metadata = 3;
+}
+
+message InsertResponse {
+  bool success = 1;
+  string error = 2;
+}
+
+message SearchRequest {
+  repeated float vector = 1;
+  int32 k = 2;
+  // Optional: filter metadata key-value pairs.
+  map<string, string> filters = 3;
+}
+
+message SearchResult {
+  string id = 1;
+  float distance = 2;
+  map<string, string> metadata = 3;
+}
+
+message SearchResponse {
+  repeated SearchResult results = 1;
+  string error = 2;
+  int64 latency_us = 3;
+}
+
+message DeleteRequest {
+  string id = 1;
+}
+
+message DeleteResponse {
+  bool success = 1;
+  string error = 2;
+}
+
+message JoinRequest {
+  string node_id = 1;
+  string raft_addr = 2;
+}
+
+message JoinResponse {
+  bool success = 1;
+  string error = 2;
+}
+
+message StatusRequest {}
+
+message StatusResponse {
+  string node_id = 1;
+  string state = 2;
+  string leader_addr = 3;
+  int64 num_vectors = 4;
+  int32 num_shards = 5;
+  repeated string peers = 6;
+}
