@@ -1,0 +1,7 @@
+.git/
+bin/
+data/
+*.exe
+*.test
+*.out
+.DS_Store
