@@ -1,0 +1,73 @@
+# Raft StatefulSet for Nexus
+# Uses a headless service for peer discovery within the Raft cluster.
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: nexus
+  labels:
+    app: nexus
+spec:
+  serviceName: nexus-headless
+  replicas: 3
+  selector:
+    matchLabels:
+      app: nexus
+  template:
+    metadata:
+      labels:
+        app: nexus
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "9090"
+    spec:
+      containers:
+        - name: nexus
+          image: aryamirani/nexus:latest
+          ports:
+            - containerPort: 50051
+              name: grpc
+            - containerPort: 7000
+              name: raft
+            - containerPort: 9090
+              name: metrics
+          args:
+            - "--node-id=$(POD_NAME)"
+            - "--raft-addr=$(POD_NAME).nexus-headless:7000"
+            - "--grpc-addr=0.0.0.0:50051"
+            - "--metrics-addr=0.0.0.0:9090"
+            - "--data-dir=/data"
+          env:
+            - name: POD_NAME
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.name
+          volumeMounts:
+            - name: data
+              mountPath: /data
+          resources:
+            requests:
+              cpu: "500m"
+              memory: "1Gi"
+            limits:
+              cpu: "2"
+              memory: "4Gi"
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 9090
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 9090
+            initialDelaySeconds: 15
+            periodSeconds: 20
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        resources:
+          requests:
+            storage: 10Gi

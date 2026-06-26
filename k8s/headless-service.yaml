@@ -1,0 +1,22 @@
+# Headless service for Raft peer discovery.
+# Each pod gets a DNS entry: <pod-name>.nexus-headless.<namespace>.svc.cluster.local
+apiVersion: v1
+kind: Service
+metadata:
+  name: nexus-headless
+  labels:
+    app: nexus
+spec:
+  clusterIP: None
+  selector:
+    app: nexus
+  ports:
+    - port: 7000
+      targetPort: 7000
+      name: raft
+    - port: 50051
+      targetPort: 50051
+      name: grpc
+    - port: 9090
+      targetPort: 9090
+      name: metrics

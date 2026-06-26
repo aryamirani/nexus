@@ -1,0 +1,15 @@
+# External-facing LoadBalancer service for gRPC client access.
+apiVersion: v1
+kind: Service
+metadata:
+  name: nexus-grpc
+  labels:
+    app: nexus
+spec:
+  type: LoadBalancer
+  selector:
+    app: nexus
+  ports:
+    - port: 50051
+      targetPort: 50051
+      name: grpc
